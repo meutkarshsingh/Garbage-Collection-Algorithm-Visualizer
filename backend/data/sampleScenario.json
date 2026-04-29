@@ -1,0 +1,31 @@
+{
+  "seedState": {
+    "capacity": 48,
+    "objects": [],
+    "rootRefs": [],
+    "nextId": 1,
+    "allocatedCount": 0
+  },
+  "operations": [
+    { "action": "allocate", "payload": { "id": "obj-A", "attachToRoot": true } },
+    { "action": "allocate", "payload": { "id": "obj-B", "attachToRoot": true } },
+    { "action": "allocate", "payload": { "id": "obj-C", "attachToRoot": false } },
+    { "action": "allocate", "payload": { "id": "obj-D", "attachToRoot": false } },
+    { "action": "allocate", "payload": { "id": "obj-E", "attachToRoot": false } },
+    { "action": "allocate", "payload": { "id": "obj-F", "attachToRoot": false } },
+    { "action": "allocate", "payload": { "id": "obj-G", "attachToRoot": false } },
+    { "action": "allocate", "payload": { "id": "obj-H", "attachToRoot": false } },
+    { "action": "allocate", "payload": { "id": "obj-I", "attachToRoot": false } },
+
+    { "action": "create-reference", "payload": { "fromId": "obj-A", "toId": "obj-C" } },
+    { "action": "create-reference", "payload": { "fromId": "obj-A", "toId": "obj-D" } },
+    { "action": "create-reference", "payload": { "fromId": "obj-B", "toId": "obj-E" } },
+    { "action": "create-reference", "payload": { "fromId": "obj-D", "toId": "obj-F" } },
+
+    { "action": "create-reference", "payload": { "fromId": "obj-G", "toId": "obj-H" } },
+    { "action": "create-reference", "payload": { "fromId": "obj-H", "toId": "obj-I" } },
+    { "action": "create-reference", "payload": { "fromId": "obj-I", "toId": "obj-G" } },
+
+    { "action": "remove-reference", "payload": { "fromRoot": true, "toId": "obj-B" } }
+  ]
+}

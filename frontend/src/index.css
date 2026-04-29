@@ -1,0 +1,318 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Design tokens ───────────────────────────────────────────── */
+:root {
+  --bg-main:    #020817;
+  --bg-sub:     #050f1f;
+  --panel-bg:   rgba(5, 15, 35, 0.7);
+  --border-glow: rgba(0, 255, 245, 0.18);
+  --text-main:  #e2f4ff;
+  --neon-cyan:  #00fff5;
+  --neon-green: #39ff14;
+  --neon-amber: #ffb700;
+  --neon-purple:#bf5fff;
+  --neon-red:   #ff2d55;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text-main);
+  background:
+    radial-gradient(ellipse at 10% 10%, rgba(0,255,245,0.07) 0%, transparent 35%),
+    radial-gradient(ellipse at 90% 5%, rgba(191,95,255,0.06) 0%, transparent 30%),
+    radial-gradient(ellipse at 50% 90%, rgba(57,255,20,0.04) 0%, transparent 40%),
+    linear-gradient(160deg, #020817 0%, #050f1f 50%, #060b1a 100%);
+  font-family: 'Manrope', sans-serif;
+}
+
+#root { min-height: 100vh; }
+
+/* ── Scrollbar ───────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
+::-webkit-scrollbar-thumb { background: rgba(0,255,245,0.3); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,255,245,0.6); }
+
+/* ── Glass panel ─────────────────────────────────────────────── */
+.glass-panel {
+  background: var(--panel-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glow);
+  border-radius: 16px;
+}
+
+.glass-panel-bright {
+  background: rgba(5, 18, 40, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 255, 245, 0.25);
+  border-radius: 16px;
+  box-shadow: 0 0 40px rgba(0, 255, 245, 0.06), inset 0 0 40px rgba(0, 255, 245, 0.02);
+}
+
+/* ── Neon section headers ────────────────────────────────────── */
+.panel-header {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--neon-cyan);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-header::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 14px;
+  background: var(--neon-cyan);
+  border-radius: 2px;
+  box-shadow: 0 0 8px var(--neon-cyan);
+}
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+.btn-neon-cyan {
+  @apply rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40;
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 0.05em;
+  background: rgba(0, 255, 245, 0.08);
+  border: 1px solid rgba(0, 255, 245, 0.35);
+  color: #00fff5;
+}
+.btn-neon-cyan:hover:not(:disabled) {
+  background: rgba(0, 255, 245, 0.18);
+  box-shadow: 0 0 16px rgba(0, 255, 245, 0.35);
+  border-color: rgba(0, 255, 245, 0.7);
+}
+
+.btn-neon-green {
+  @apply rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200;
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 0.05em;
+  background: rgba(57, 255, 20, 0.1);
+  border: 1px solid rgba(57, 255, 20, 0.4);
+  color: #39ff14;
+}
+.btn-neon-green:hover {
+  background: rgba(57, 255, 20, 0.2);
+  box-shadow: 0 0 20px rgba(57, 255, 20, 0.4);
+  border-color: rgba(57, 255, 20, 0.8);
+}
+
+.btn-neon-amber {
+  @apply rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200;
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 0.05em;
+  background: rgba(255, 183, 0, 0.08);
+  border: 1px solid rgba(255, 183, 0, 0.35);
+  color: #ffb700;
+}
+.btn-neon-amber:hover {
+  background: rgba(255, 183, 0, 0.18);
+  box-shadow: 0 0 16px rgba(255, 183, 0, 0.35);
+}
+
+.btn-neon-purple {
+  @apply rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200;
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 0.05em;
+  background: rgba(191, 95, 255, 0.08);
+  border: 1px solid rgba(191, 95, 255, 0.35);
+  color: #bf5fff;
+}
+.btn-neon-purple:hover {
+  background: rgba(191, 95, 255, 0.18);
+  box-shadow: 0 0 16px rgba(191, 95, 255, 0.35);
+}
+
+.btn-neon-red {
+  @apply rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200;
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 0.05em;
+  background: rgba(255, 45, 85, 0.08);
+  border: 1px solid rgba(255, 45, 85, 0.35);
+  color: #ff2d55;
+}
+.btn-neon-red:hover {
+  background: rgba(255, 45, 85, 0.18);
+  box-shadow: 0 0 16px rgba(255, 45, 85, 0.35);
+}
+
+.btn-ghost {
+  @apply rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.6);
+}
+.btn-ghost:hover {
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.9);
+}
+
+/* ── Select inputs ───────────────────────────────────────────── */
+.neon-select {
+  background: rgba(5, 15, 35, 0.9);
+  border: 1px solid rgba(0, 255, 245, 0.2);
+  border-radius: 8px;
+  color: var(--text-main);
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.neon-select:focus {
+  border-color: rgba(0, 255, 245, 0.6);
+  box-shadow: 0 0 10px rgba(0, 255, 245, 0.2);
+}
+
+/* ── Speed slider ────────────────────────────────────────────── */
+.neon-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(0, 255, 245, 0.1);
+  border-radius: 4px;
+  height: 4px;
+  outline: none;
+  width: 100%;
+}
+.neon-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--neon-cyan);
+  box-shadow: 0 0 8px var(--neon-cyan);
+  cursor: pointer;
+  transition: box-shadow 0.2s;
+}
+.neon-range::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 16px var(--neon-cyan);
+}
+
+/* ── Algo card ───────────────────────────────────────────────── */
+.algo-card {
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  border: 1px solid rgba(255,255,255,0.06);
+  background: rgba(255,255,255,0.03);
+}
+.algo-card:hover {
+  background: rgba(255,255,255,0.06);
+  transform: translateY(-1px);
+}
+.algo-card.active-cyan {
+  background: rgba(0, 255, 245, 0.08);
+  border-color: rgba(0, 255, 245, 0.5);
+  box-shadow: 0 0 20px rgba(0, 255, 245, 0.15), inset 0 0 20px rgba(0, 255, 245, 0.04);
+}
+.algo-card.active-green {
+  background: rgba(57, 255, 20, 0.08);
+  border-color: rgba(57, 255, 20, 0.5);
+  box-shadow: 0 0 20px rgba(57, 255, 20, 0.15), inset 0 0 20px rgba(57, 255, 20, 0.04);
+}
+.algo-card.active-purple {
+  background: rgba(191, 95, 255, 0.08);
+  border-color: rgba(191, 95, 255, 0.5);
+  box-shadow: 0 0 20px rgba(191, 95, 255, 0.15), inset 0 0 20px rgba(191, 95, 255, 0.04);
+}
+
+/* ── Phase badge ─────────────────────────────────────────────── */
+.phase-badge {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── Metric card ─────────────────────────────────────────────── */
+.metric-card {
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: rgba(5, 15, 35, 0.6);
+  border: 1px solid rgba(255,255,255,0.07);
+  transition: border-color 0.3s;
+}
+.metric-card:hover { border-color: rgba(0, 255, 245, 0.25); }
+
+/* ── Timeline entry ─────────────────────────────────────────── */
+.timeline-entry {
+  border-radius: 10px;
+  padding: 8px 12px;
+  border-left: 3px solid;
+  background: rgba(255,255,255,0.03);
+  animation: slideInLeft 0.3s ease-out forwards;
+}
+
+/* ── Tooltip ─────────────────────────────────────────────────── */
+.node-tooltip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  background: rgba(2, 8, 23, 0.95);
+  border: 1px solid rgba(0, 255, 245, 0.4);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--text-main);
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 0 20px rgba(0, 255, 245, 0.2);
+}
+
+/* ── SVG animation classes ───────────────────────────────────── */
+@keyframes svgPulseGreen {
+  0%,100% { r: 26; opacity: 0.4; }
+  50%      { r: 34; opacity: 0.1; }
+}
+@keyframes svgBlinkAmber {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+@keyframes svgShakeRed {
+  0%,100% { transform: translateX(0px); }
+  25%     { transform: translateX(-4px); }
+  75%     { transform: translateX(4px); }
+}
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes sweepLine {
+  0%   { transform: translateX(-5%); opacity: 0.9; }
+  100% { transform: translateX(110%); opacity: 0; }
+}
+.svg-pulse-green { animation: svgPulseGreen 2s ease-in-out infinite; }
+.svg-blink-amber { animation: svgBlinkAmber 1.2s ease-in-out infinite; }
+.svg-shake-red   { animation: svgShakeRed 0.45s ease-in-out infinite; }
+.sweep-beam-anim { animation: sweepLine 1.6s ease-in-out forwards; }
+
+/* Legacy compat ─────────────────────────────────────────────── */
+.btn-primary { @apply btn-neon-cyan; }
+.btn-accent  { @apply btn-neon-green; }
+.btn-muted   { @apply btn-ghost; }
+.control-label { @apply flex flex-col gap-1 text-xs uppercase tracking-wide; color: rgba(255,255,255,0.5); }
+.control-input { @apply neon-select; }
+.shadow-glass  { box-shadow: 0 10px 30px rgba(3,11,38,0.3); }
