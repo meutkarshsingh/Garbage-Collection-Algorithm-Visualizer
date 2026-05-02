@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Hash, Layers, ScanSearch, Plus, Link, Unlink, Play, RotateCcw,
          Zap, AlertTriangle, GitCompare, ChevronDown } from "lucide-react";
@@ -39,10 +40,10 @@ export default function SimulationControlLab({
               <motion.button
                 key={key}
                 type="button"
-                whileHover={{ scale: 1.01 }}
+                whileHover={{ scale: 1.01, y: -4 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setAlgorithm(key)}
-                className={`algo-card text-left ${isActive ? colors.active : ""}`}
+                className={`algo-card text-left relative overflow-hidden ${isActive ? colors.active : ""}`}
               >
                 <div className="flex items-center gap-2 mb-1">
                   <Icon
@@ -205,8 +206,8 @@ export default function SimulationControlLab({
         <div className="panel-header mb-2">Special Modes</div>
 
         <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.97 }}
+          whileHover={{ scale: 1.05, y: -2, filter: "brightness(1.2)" }}
+          whileTap={{ scale: 0.95 }}
           onClick={() => setAutoDemo((p) => !p)}
           className={`w-full flex items-center gap-2 ${autoDemo ? "btn-neon-amber" : "btn-ghost"}`}
           style={{ justifyContent: "center" }}
@@ -219,8 +220,8 @@ export default function SimulationControlLab({
         </motion.button>
 
         <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.97 }}
+          whileHover={{ scale: 1.05, y: -2, filter: "brightness(1.2)" }}
+          whileTap={{ scale: 0.95 }}
           onClick={() => runAction("load-sample")}
           className="w-full btn-neon-purple flex items-center gap-2"
           style={{ justifyContent: "center" }}
@@ -230,8 +231,8 @@ export default function SimulationControlLab({
         </motion.button>
 
         <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.97 }}
+          whileHover={{ scale: 1.05, y: -2, filter: "brightness(1.2)" }}
+          whileTap={{ scale: 0.95 }}
           onClick={onCompare}
           className="w-full btn-ghost flex items-center gap-2"
           style={{ justifyContent: "center" }}
@@ -245,15 +246,31 @@ export default function SimulationControlLab({
 }
 
 function ActionBtn({ icon, label, cls, disabled, onClick }) {
+  const [clicked, setClicked] = useState(false);
   return (
     <motion.button
-      whileHover={disabled ? {} : { scale: 1.02 }}
-      whileTap={disabled ? {} : { scale: 0.97 }}
-      className={`w-full flex items-center gap-2 ${cls}`}
+      whileHover={disabled ? {} : { scale: 1.05, y: -2, filter: "brightness(1.2)" }}
+      whileTap={disabled ? {} : { scale: 0.95 }}
+      className={`w-full flex items-center gap-2 relative overflow-hidden ${cls}`}
       disabled={disabled}
-      onClick={onClick}
+      onClick={(e) => {
+        setClicked(true);
+        setTimeout(() => setClicked(false), 300);
+        onClick(e);
+      }}
       style={{ justifyContent: "center" }}
     >
+      <AnimatePresence>
+        {clicked && (
+          <motion.span
+            initial={{ opacity: 0.5, scale: 0 }}
+            animate={{ opacity: 0, scale: 2 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+            className="absolute inset-0 bg-white/30 rounded-lg pointer-events-none"
+          />
+        )}
+      </AnimatePresence>
       {icon}
       {label}
     </motion.button>

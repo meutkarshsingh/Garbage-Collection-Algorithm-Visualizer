@@ -4,13 +4,24 @@ import { ALGORITHMS, explainEvent } from "../utils/gcAlgorithms";
 
 const ALGO_COLOR = { "reference-counting": "#00fff5", "mark-sweep": "#39ff14", generational: "#bf5fff" };
 
-export default function AITeacherPanel({ history, algorithm, circularReferences, lastGc }) {
+export default function AITeacherPanel({ history, algorithm, circularReferences, lastGc, objects }) {
   const info = ALGORITHMS[algorithm];
   const color = ALGO_COLOR[algorithm] ?? "#00fff5";
 
-  const latestExplanation = history.length > 0
-    ? explainEvent(history[0].action, history[0].detail, algorithm)
-    : "Awaiting simulation events… Allocate an object to begin.";
+  let latestExplanation = "Awaiting simulation events… Allocate an object to begin.";
+  const garbageObjects = objects?.filter(o => o.status === "garbage") || [];
+  
+  if (history.length > 0) {
+    const lastEvent = history[0];
+    if (lastEvent.action === "gc") {
+      latestExplanation = `Collector sweep completed. Reclaimed ${lastGc?.collected || 0} object(s).`;
+    } else if (garbageObjects.length > 0) {
+      const ids = garbageObjects.map(o => o.id).join(", ");
+      latestExplanation = `${ids} lost all root reachability. Marked as unreachable memory. Waiting for collector sweep.`;
+    } else {
+      latestExplanation = explainEvent(lastEvent.action, lastEvent.detail, algorithm);
+    }
+  }
 
   return (
     <aside className="flex flex-col gap-3 h-full overflow-y-auto pl-1">

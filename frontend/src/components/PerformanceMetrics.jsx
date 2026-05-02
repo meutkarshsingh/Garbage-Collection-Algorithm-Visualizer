@@ -26,20 +26,40 @@ function MetricCard({ label, value, unit, color, Icon, highlight }) {
   const displayed = useCountUp(typeof value === "number" ? value : 0);
   return (
     <motion.div
-      whileHover={{ y: -2 }}
-      className="metric-card flex flex-col gap-1"
+      whileHover={{ y: -4, scale: 1.02 }}
+      animate={highlight && value >= 75 ? {
+        boxShadow: ["0 0 0px rgba(57,255,20,0)", `0 0 20px ${color}80`, "0 0 0px rgba(57,255,20,0)"],
+        borderColor: [undefined, `${color}90`, undefined]
+      } : {}}
+      transition={{ boxShadow: { repeat: Infinity, duration: 2 }, borderColor: { repeat: Infinity, duration: 2 } }}
+      className="metric-card flex flex-col gap-1 relative overflow-hidden"
       style={{ borderColor: highlight ? `${color}40` : undefined }}
     >
+      {highlight && value >= 75 && (
+        <motion.div
+          className="absolute inset-0 bg-gradient-to-t from-green-500/10 to-transparent pointer-events-none"
+          animate={{ opacity: [0, 0.5, 0] }}
+          transition={{ repeat: Infinity, duration: 2 }}
+        />
+      )}
       <div className="flex items-center gap-1.5">
         <Icon size={11} style={{ color }} />
         <span className="text-[9px] uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.4)", fontFamily: "Orbitron, sans-serif" }}>
           {label}
         </span>
       </div>
-      <div className="flex items-baseline gap-1">
-        <span className="text-xl font-bold font-code" style={{ color }}>
-          {typeof value === "number" ? displayed : value}
-        </span>
+      <div className="flex items-baseline gap-1 relative">
+        <AnimatePresence mode="popLayout">
+          <motion.span
+            key={displayed}
+            initial={{ y: -10, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 10, opacity: 0 }}
+            className="text-xl font-bold font-code inline-block" style={{ color }}
+          >
+            {typeof value === "number" ? displayed : value}
+          </motion.span>
+        </AnimatePresence>
         {unit && <span className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>{unit}</span>}
       </div>
     </motion.div>

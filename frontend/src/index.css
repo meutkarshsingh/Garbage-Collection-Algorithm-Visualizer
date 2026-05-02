@@ -309,6 +309,17 @@ body {
 .svg-shake-red   { animation: svgShakeRed 0.45s ease-in-out infinite; }
 .sweep-beam-anim { animation: sweepLine 1.6s ease-in-out forwards; }
 
+@keyframes typewriterAnim {
+  from { clip-path: polygon(0 0, 0 0, 0 100%, 0% 100%); }
+  to   { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+}
+.typewriter-anim {
+  animation: typewriterAnim 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.hero-glow {
+  text-shadow: 0 0 15px rgba(0,255,245,0.8), 0 0 30px rgba(0,255,245,0.4);
+}
+
 /* Legacy compat ─────────────────────────────────────────────── */
 .btn-primary { @apply btn-neon-cyan; }
 .btn-accent  { @apply btn-neon-green; }

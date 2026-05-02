@@ -20,25 +20,25 @@ const PHASE_META = {
 };
 
 function DissolveEffect({ x, y }) {
-  const count = 7;
+  const count = 12;
   return (
     <>
       {Array.from({ length: count }, (_, i) => {
         const angle = (i / count) * Math.PI * 2;
-        const dist = 28 + Math.random() * 18;
+        const dist = 35 + Math.random() * 25;
         return (
-          <motion.circle key={i} cx={x} cy={y} r={3 + Math.random() * 3}
+          <motion.circle key={i} cx={x} cy={y} r={2 + Math.random() * 4}
             fill="#ef4444"
-            initial={{ opacity: 0.9 }}
-            animate={{ cx: x + Math.cos(angle) * dist, cy: y + Math.sin(angle) * dist, opacity: 0, r: 1 }}
-            transition={{ duration: 0.6, ease: "easeOut", delay: i * 0.03 }}
+            initial={{ opacity: 1, scale: 1 }}
+            animate={{ cx: x + Math.cos(angle) * dist, cy: y + Math.sin(angle) * dist, opacity: 0, scale: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut", delay: Math.random() * 0.1 }}
           />
         );
       })}
-      <motion.circle cx={x} cy={y} r={20} fill="none" stroke="#ef4444" strokeWidth={2}
-        initial={{ r: 20, opacity: 0.8 }}
-        animate={{ r: 48, opacity: 0 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
+      <motion.circle cx={x} cy={y} r={20} fill="none" stroke="#ef4444" strokeWidth={3}
+        initial={{ r: 20, opacity: 1 }}
+        animate={{ r: 60, opacity: 0 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
       />
     </>
   );
@@ -82,8 +82,8 @@ export default function HeapVisualizer({ objects, rootRefs, highlightedIds, circ
     const sim = d3.forceSimulation(simNodes)
       .force("charge", d3.forceManyBody().strength(-200))
       .force("center", d3.forceCenter(W / 2, H / 2))
-      .force("collide", d3.forceCollide().radius(44))
-      .force("link", d3.forceLink(linkData.map((l) => ({ ...l }))).id((d) => d.id).distance(95).strength(0.4))
+      .force("collide", d3.forceCollide().radius(60))
+      .force("link", d3.forceLink(linkData.map((l) => ({ ...l }))).id((d) => d.id).distance(140).strength(0.4))
       .stop();
     for (let i = 0; i < 160; i++) sim.tick();
 
@@ -221,23 +221,54 @@ export default function HeapVisualizer({ objects, rootRefs, highlightedIds, circ
           <g transform={`translate(${pan.x},${pan.y}) scale(${pan.scale})`}>
             {/* Links */}
             {links.map((link, idx) => {
-              const srcR = link.source === "ROOT" ? 26 : 22;
+              const srcR = link.source === "ROOT" ? 36 : 30;
               const dx = link.tx - link.sx, dy = link.ty - link.sy;
               const dist = Math.sqrt(dx * dx + dy * dy) || 1;
               const sx2 = link.sx + (dx / dist) * srcR;
               const sy2 = link.sy + (dy / dist) * srcR;
-              const ex = link.tx - (dx / dist) * 22;
-              const ey = link.ty - (dy / dist) * 22;
+              const ex = link.tx - (dx / dist) * 30;
+              const ey = link.ty - (dy / dist) * 30;
               const isCirc = circleSet.has(link.source) && circleSet.has(link.target);
-              const stroke = link.kind === "root" ? "#22d3ee" : isCirc ? "#a855f7" : "#475569";
+              
+              const sourceObj = objects.find(o => o.id === link.source);
+              const targetObj = objects.find(o => o.id === link.target);
+              const isSourceGarbage = sourceObj?.status === "garbage";
+              const isTargetGarbage = targetObj?.status === "garbage";
+              
+              let stroke = "#475569";
+              let strokeDasharray = "none";
+              let strokeWidth = 1.2;
+              let opacity = 0.5;
+              
+              if (link.kind === "root") {
+                stroke = "#00fff5";
+                strokeWidth = 2;
+                opacity = 0.85;
+              } else if (isSourceGarbage && isTargetGarbage) {
+                stroke = "#ff2d55";
+                strokeDasharray = "4,4";
+                strokeWidth = 1.2;
+              } else if (isSourceGarbage || isTargetGarbage) {
+                stroke = "rgba(255,255,255,0.2)";
+                strokeDasharray = "2,2";
+                strokeWidth = 1;
+                opacity = 0.3;
+              } else {
+                stroke = isCirc ? "#a855f7" : "#00fff5";
+                strokeWidth = 1.5;
+                opacity = 0.7;
+              }
+              
               const mId = link.kind === "root" ? "url(#arrow-root)" : isCirc ? "url(#arrow-circular)" : "url(#arrow-obj)";
               return (
-                <path key={`${link.source}-${link.target}-${idx}`}
+                <motion.path key={`${link.source}-${link.target}-${idx}`}
                   d={`M ${sx2} ${sy2} Q ${(sx2 + ex) / 2} ${(sy2 + ey) / 2 - 22} ${ex} ${ey}`}
-                  stroke={stroke} strokeWidth={link.kind === "root" ? 1.8 : 1.2}
-                  strokeDasharray={link.kind === "root" ? "none" : "5,3"}
+                  initial={{ pathLength: 0, opacity: 0 }}
+                  animate={{ pathLength: 1, opacity }}
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                  stroke={stroke} strokeWidth={strokeWidth}
+                  strokeDasharray={strokeDasharray}
                   fill="none" markerEnd={mId}
-                  opacity={link.kind === "root" ? 0.85 : 0.5}
                   filter={link.kind === "root" ? "url(#glow-cyan)" : undefined}
                 />
               );
@@ -245,47 +276,71 @@ export default function HeapVisualizer({ objects, rootRefs, highlightedIds, circ
 
             {/* ROOT */}
             <g transform={`translate(64,${H / 2})`}>
-              <circle r="38" fill="none" stroke="rgba(34,211,238,0.12)" strokeWidth="1" className="svg-pulse-green" />
-              <circle r="30" fill="none" stroke="rgba(34,211,238,0.28)" strokeWidth="1.5" />
-              <circle r="24" fill="url(#grad-root)" stroke="#22d3ee" strokeWidth="2" filter="url(#glow-cyan)" />
-              <text y="-3" textAnchor="middle" fill="#a5f3fc" fontSize="7.5" fontWeight="700"
+              <motion.circle r="68" fill="none" stroke="#00fff5" strokeWidth="1" strokeDasharray="6 12"
+                animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
+              />
+              <circle r="56" fill="none" stroke="rgba(0,255,245,0.2)" strokeWidth="1.5" className="svg-pulse-green" />
+              <circle r="44" fill="none" stroke="rgba(0,255,245,0.4)" strokeWidth="2" />
+              <circle r="36" fill="url(#grad-root)" stroke="#00fff5" strokeWidth="2.5" filter="url(#glow-cyan)" />
+              <text y="-4" textAnchor="middle" fill="#a5f3fc" fontSize="9" fontWeight="700"
                 fontFamily="Orbitron,sans-serif" letterSpacing="0.08em">ROOT</text>
-              <text y="8" textAnchor="middle" fill="rgba(165,243,252,0.6)" fontSize="6"
+              <text y="10" textAnchor="middle" fill="rgba(165,243,252,0.6)" fontSize="7"
                 fontFamily="Orbitron,sans-serif">SET</text>
             </g>
 
             {/* Nodes */}
+            <AnimatePresence>
             {nodes.map((node) => {
               const isH = highlightedIds.includes(node.id);
               const isC = circleSet.has(node.id);
               const meta = STATUS_META[node.status] ?? STATUS_META.active;
               const gf = node.status === "active" ? "url(#glow-green)"
                 : node.status === "candidate" ? "url(#glow-amber)" : "url(#glow-red)";
+              const isGarbage = node.status === "garbage";
+              
               return (
-                <g key={node.id} transform={`translate(${node.x},${node.y})`}
-                  className={node.status === "garbage" ? "svg-shake-red" : ""}
+                <motion.g key={node.id}
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ 
+                    scale: 1, 
+                    opacity: isGarbage ? 0.65 : 1, 
+                    x: isGarbage ? [node.x - 3, node.x + 3, node.x - 3, node.x + 3, node.x] : node.x, 
+                    y: node.y 
+                  }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  transition={{ 
+                    type: "spring", stiffness: 300, damping: 20,
+                    x: isGarbage ? { repeat: Infinity, duration: 0.4, repeatDelay: 1.5 } : {}
+                  }}
                   onMouseEnter={() => setTooltip(node)}
                   onMouseLeave={() => setTooltip(null)}
                   style={{ cursor: "pointer" }}
                 >
-                  {isC && <circle r="36" fill="none" stroke="rgba(168,85,247,0.35)" strokeWidth="1.5" className="svg-blink-amber" />}
-                  <circle r={isH ? 30 : 26} fill="none" stroke={meta.glow} strokeWidth="1"
+                  {isC && <circle r="44" fill="none" stroke="rgba(168,85,247,0.35)" strokeWidth="1.5" className="svg-blink-amber" />}
+                  <circle r={isH ? 38 : 34} fill="none" stroke={meta.glow} strokeWidth="1"
                     opacity="0.25" className={meta.ringAnim} />
-                  <circle r={isH ? 24 : 22} fill={meta.fill}
+                  <circle r={isH ? 32 : 30} fill={meta.fill}
                     stroke={isH ? "#ffffff" : isC ? "#a855f7" : meta.stroke}
-                    strokeWidth={isH ? 2.5 : 1.8} filter={gf}
+                    strokeWidth={isH ? 2.5 : 2} filter={gf}
                     className="transition-all duration-300" />
-                  <text y="-3" textAnchor="middle" fill="#f8fafc" fontSize="8.5" fontWeight="700"
+                  <text y={isGarbage ? "-7" : "-3"} textAnchor="middle" fill="#f8fafc" fontSize="9" fontWeight="700"
                     fontFamily="JetBrains Mono,monospace">{node.id}</text>
-                  <text y="9" textAnchor="middle" fill="rgba(255,255,255,0.6)" fontSize="7"
-                    fontFamily="JetBrains Mono,monospace">rc:{node.refCount}</text>
+                  {!isGarbage && (
+                    <text y="9" textAnchor="middle" fill="rgba(255,255,255,0.6)" fontSize="7"
+                      fontFamily="JetBrains Mono,monospace">rc:{node.refCount}</text>
+                  )}
+                  {isGarbage && (
+                    <text y="7" textAnchor="middle" fill="#ff2d55" fontSize="6.5" fontWeight="bold"
+                      fontFamily="Orbitron,sans-serif" className="animate-pulse">UNREACHABLE</text>
+                  )}
                   {node.generation === "old" && (
-                    <text y={-29} textAnchor="middle" fontSize="7" fill="#bf5fff"
+                    <text y={-38} textAnchor="middle" fontSize="7" fill="#bf5fff"
                       fontFamily="Orbitron,sans-serif">OLD</text>
                   )}
-                </g>
+                </motion.g>
               );
             })}
+            </AnimatePresence>
 
             {/* Dissolve effects */}
             {dissolveParticles.map((p) => <DissolveEffect key={p.key} x={p.x} y={p.y} />)}

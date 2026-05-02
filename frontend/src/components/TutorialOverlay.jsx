@@ -54,23 +54,36 @@ export default function TutorialOverlay({ step, onNext, onSkip }) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20 }}
           transition={{ type: "spring", stiffness: 280, damping: 22 }}
-          className="glass-panel-bright w-full max-w-2xl p-5"
+          className="glass-panel-bright w-full max-w-2xl p-5 relative overflow-hidden"
           style={{
             pointerEvents: "auto",
             border: `1px solid ${current.color}55`,
             boxShadow: `0 0 40px ${current.color}20`,
           }}
         >
+          {/* Animated glowing border effect */}
+          <motion.div
+            className="absolute inset-0 pointer-events-none"
+            animate={{ opacity: [0.3, 0.6, 0.3] }}
+            transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+            style={{ boxShadow: `inset 0 0 20px ${current.color}40` }}
+          />
+
           {/* Step dots */}
           <div className="flex items-center gap-2 mb-4">
             {STEPS.map((_, i) => (
-              <div
+              <motion.div
                 key={i}
-                className="h-1.5 rounded-full transition-all duration-300"
-                style={{
-                  width: i === step ? "24px" : "6px",
-                  background: i === step ? current.color : i < step ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.1)",
+                className="h-1.5 rounded-full"
+                animate={{
+                  width: i === step ? 24 : 6,
+                  y: i === step ? [0, -3, 0] : 0,
+                  backgroundColor: i === step ? current.color : i < step ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.1)",
                   boxShadow: i === step ? `0 0 8px ${current.color}` : "none",
+                }}
+                transition={{
+                  y: { repeat: Infinity, duration: 1.5, ease: "easeInOut" },
+                  default: { duration: 0.3 }
                 }}
               />
             ))}
@@ -110,14 +123,16 @@ export default function TutorialOverlay({ step, onNext, onSkip }) {
               <X size={10} className="inline mr-1" />
               Skip Tutorial
             </button>
-            <button
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
               onClick={onNext}
               className="btn-neon-cyan flex items-center gap-1.5 text-[10px]"
               style={{ background: `${current.color}15`, borderColor: `${current.color}55`, color: current.color }}
             >
               {step < STEPS.length - 1 ? "Next Step" : "Finish"}
               <ChevronRight size={11} />
-            </button>
+            </motion.button>
           </div>
         </motion.div>
       </motion.div>

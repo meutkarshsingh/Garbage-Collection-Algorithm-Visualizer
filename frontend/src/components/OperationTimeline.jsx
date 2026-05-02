@@ -39,11 +39,11 @@ export default function OperationTimeline({ history }) {
               <motion.div
                 key={item.id}
                 layout
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                transition={{ duration: 0.25 }}
-                className="timeline-entry"
+                initial={{ opacity: 0, x: -20, height: 0 }}
+                animate={{ opacity: 1, x: 0, height: "auto", backgroundColor: ["rgba(0,255,245,0.15)", "rgba(255,255,255,0.03)"] }}
+                exit={{ opacity: 0, x: 20, height: 0 }}
+                transition={{ duration: 0.4 }}
+                className="timeline-entry overflow-hidden"
                 style={{ borderLeftColor: border }}
               >
                 <div className="flex items-center gap-2">
@@ -54,15 +54,18 @@ export default function OperationTimeline({ history }) {
                   >
                     {item.action}
                   </span>
-                  <span
+                  <motion.span
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.6, duration: 0.5 }}
                     className="ml-auto text-[9px] font-mono"
                     style={{ color: "rgba(255,255,255,0.3)" }}
                   >
                     {new Date(item.timestamp).toLocaleTimeString()}
-                  </span>
+                  </motion.span>
                 </div>
                 <div
-                  className="mt-1 text-[10px] leading-relaxed"
+                  className="mt-1 text-[10px] leading-relaxed typewriter-anim"
                   style={{ color: "rgba(200,220,255,0.65)" }}
                 >
                   {item.detail}
